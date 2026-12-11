@@ -12,8 +12,9 @@ set -uo pipefail
 
 [ -f "${1:-}" ] || { echo "commit messages: fail, no message file given"; exit 2; }
 
-# Git drops its own "#" comment lines before saving the message; so does this.
-message=$(grep -v '^#' "$1")
+# Git drops its own "#" comment lines before saving the message, and with commit -v also the
+# diff below its scissors line; so does this.
+message=$(sed '/^# -\{24\} >8 -\{24\}$/,$d' "$1" | grep -v '^#')
 subject=$(printf '%s\n' "$message" | sed -n '1p')
 body=$(printf '%s\n' "$message" | sed '1d')
 problems=0
