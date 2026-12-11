@@ -57,6 +57,13 @@ the published styles. `tools/preview.py` serves that host from the build instead
 answers GitHub with fixtures (all up, slow, down with an open incident, past incidents, no
 history, GitHub failing), so every state can be checked without a real incident.
 
+## Commit messages
+
+Run `scripts/install-hooks.sh` once in each clone. It turns on a `commit-msg` hook that holds a
+commit to Morsel's git standard: a title of at most 72 characters, a bullet or numbered body, and
+no co-author line or tool footer. It is the rule the other two repositories check, and it checks
+only commits made on this machine. Upptime's own commits don't pass through it.
+
 ## Live status: <!--live status--> **No open incidents**
 
 <!--start: status pages-->
