@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Refuses a commit message that breaks Morsel's git standard (GIT-01, GIT-03). This is the same
+# rule as .github/scripts/commit-messages.sh in the morsel and morsel-agent-harness repositories,
+# which CI runs there. Keep the three in step.
+#
+# A message passes when:
+#   - its title is not empty and has at most 72 characters;
+#   - its body has at least one "- " bullet or "1. " numbered line;
+#   - no line is a "Co-Authored-By:" trailer or says "generated with".
+# Git passes the path of the message file.
+set -uo pipefail
+
+[ -f "${1:-}" ] || { echo "commit messages: fail, no message file given"; exit 2; }
+
+# Git drops its own "#" comment lines before saving the message; so does this.
+message=$(grep -v '^#' "$1")
+subject=$(printf '%s\n' "$message" | sed -n '1p')
+body=$(printf '%s\n' "$message" | sed '1d')
+problems=0
+
+if [ -z "$subject" ] || [ "${#subject}" -gt 72 ]; then
+  echo "commit messages: fail, this commit needs a short plain-English title (at most 72 characters; this one has ${#subject})"
+  problems=1
+fi
+if ! printf '%s\n' "$body" | grep -Eq '^(- |[0-9]+\. )'; then
+  echo "commit messages: fail, this commit needs a bullet or numbered explanation"
+  problems=1
+fi
+if printf '%s\n' "$message" | grep -Eiq '^co-authored-by:|generated with'; then
+  echo "commit messages: fail, this commit has an attribution trailer or generated-by footer"
+  problems=1
+fi
+
+[ "$problems" -eq 0 ] || exit 1
+echo "commit messages: pass, 1 commit"
