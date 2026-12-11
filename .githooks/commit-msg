@@ -27,7 +27,8 @@ if ! printf '%s\n' "$body" | grep -Eq '^(- |[0-9]+\. )'; then
   echo "commit messages: fail, this commit needs a bullet or numbered explanation"
   problems=1
 fi
-if printf '%s\n' "$message" | grep -Eiq '^co-authored-by:|generated with'; then
+# Whole words: "Regenerated with the export script" is not a footer.
+if printf '%s\n' "$message" | grep -Eiq '^co-authored-by:|(^|[^[:alpha:]])generated with'; then
   echo "commit messages: fail, this commit has an attribution trailer or generated-by footer"
   problems=1
 fi
