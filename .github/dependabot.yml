@@ -1,0 +1,14 @@
+# Proposes updates to the action pins in .github/workflows/ once a month. Each pin is a commit
+# SHA with its tag in a comment; read the upstream change before merging (Morsel's
+# docs/runbooks/status-page.md, "Template updates, by hand").
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
